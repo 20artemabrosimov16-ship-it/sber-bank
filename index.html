@@ -692,9 +692,8 @@
 
                     qrcodeContainer.innerHTML = "";
                     
-                    // Генерируем QR-код, который ведет на страницу pay.html с параметром amount
-                    // ВАЖНО: замени 'pay.html' на полный путь к файлу, если он в другой папке
-                    const paymentUrl = `pay.html?amount=${amount}`;
+                    // --- ИЗМЕНЕНИЕ ЗДЕСЬ: жестко задаем ссылку на твой сайт ---
+                    const paymentUrl = `https://20artemabrosimov16-ship-it.github.io/sber-bank/pay.html?amount=${amount}`;
 
                     new QRCode(qrcodeContainer, {
                         text: paymentUrl, 
