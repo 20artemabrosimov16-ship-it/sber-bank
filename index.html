@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>СберБанк Онлайн</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+    
+    <!-- Библиотека для генерации QR-кодов -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Google Sans', 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #f2f4f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none; 
+        }
+
+        .phone-container {
+            width: 375px;
+            height: 812px;
+            background: #ffffff;
+            border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            padding: 20px 24px 10px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #ffffff;
+            z-index: 10;
+        }
+
+        .greeting {
+            font-size: 14px;
+            color: #5f6368;
+            margin-bottom: 2px;
+        }
+
+        .user-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #202124;
+        }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            background: #e8f5e9;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #21A038;
+            font-weight: 700;
+            font-size: 18px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .content {
+            flex: 1;
+            padding: 0 24px;
+            overflow-y: auto;
+            padding-bottom: 20px;
+        }
+
+        .content::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
+        }
+
+        .balance-section {
+            margin-bottom: 32px;
+            margin-top: 10px;
+        }
+
+        .balance-label {
+            font-size: 14px;
+            color: #5f6368;
+            margin-bottom: 4px;
+        }
+
+        .balance-amount {
+            font-size: 40px;
+            font-weight: 700;
+            color: #202124;
+            letter-spacing: -1.5px;
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+
+        .balance-amount .currency {
+            font-size: 24px;
+            font-weight: 500;
+            color: #5f6368;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 32px;
+        }
+
+        .action-btn {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-icon {
+            width: 56px;
+            height: 56px;
+            background: #f1f8e9;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #21A038;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .action-btn:active .action-icon {
+            background: #e8f5e9;
+            transform: scale(0.95);
+        }
+
+        .action-icon span {
+            font-size: 28px;
+        }
+
+        .action-text {
+            font-size: 13px;
+            font-weight: 500;
+            color: #202124;
+        }
+
+        .history-section {
+            margin-bottom: 24px;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .history-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #202124;
+        }
+
+        .history-link {
+            font-size: 14px;
+            color: #21A038;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .history-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #f2f4f7;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .history-icon {
+            width: 48px;
+            height: 48px;
+            background: #f2f4f7;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #5f6368;
+        }
+
+        .history-icon.green {
+            background: #e8f5e9;
+            color: #21A038;
+        }
+
+        .history-details {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .history-name {
+            font-size: 16px;
+            font-weight: 500;
+            color: #202124;
+        }
+
+        .history-date {
+            font-size: 13px;
+            color: #9e9e9e;
+        }
+
+        .history-amount {
+            font-size: 16px;
+            font-weight: 600;
+            color: #202124;
+        }
+
+        .history-amount.negative {
+            color: #202124;
+        }
+
+        /* Модальное окно (ввод суммы) */
+        .modal-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4);
+            display: none;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 100;
+            backdrop-filter: blur(2px);
+        }
+
+        .modal-content {
+            background: white;
+            width: 100%;
+            border-radius: 24px 24px 0 0;
+            padding: 24px;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #202124;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            color: #5f6368;
+            margin-bottom: 8px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: 500;
+            color: #202124;
+            outline: none;
+            transition: border-color 0.2s;
+            background: #f8f9fa;
+        }
+
+        .input-group input:focus {
+            border-color: #21A038;
+            background: #ffffff;
+        }
+
+        .recipient-group {
+            display: none;
+        }
+
+        .modal-btn {
+            width: 100%;
+            background: #21A038;
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 8px;
+        }
+
+        .modal-btn:active {
+            background: #1a802c;
+        }
+
+        .modal-btn.cancel {
+            background: #f2f4f7;
+            color: #202124;
+            margin-top: 12px;
+        }
+
+        /* ЭКРАН С QR-КОДОМ */
+        .qr-display-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: #ffffff;
+            display: none; 
+            flex-direction: column;
+            z-index: 150;
+            padding: 24px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-display-overlay.active {
+            display: flex;
+        }
+
+        .qr-close-btn {
+            position: absolute;
+            top: 24px;
+            right: 24px;
+            background: #f2f4f7;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            color: #202124;
+        }
+
+        .qr-display-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #202124;
+            margin-bottom: 8px;
+        }
+
+        .qr-display-amount {
+            font-size: 36px;
+            font-weight: 700;
+            color: #21A038;
+            margin-bottom: 32px;
+        }
+
+        .qr-container {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 1px solid #f0f0f0;
+        }
+
+        .qr-hint {
+            margin-top: 32px;
+            font-size: 14px;
+            color: #5f6368;
+            text-align: center;
+            max-width: 250px;
+        }
+
+        /* ЭКРАН УСПЕХА */
+        .success-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: #ffffff;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+        }
+
+        .success-overlay.active {
+            display: flex;
+        }
+
+        .svg-checkmark {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 24px;
+        }
+
+        .svg-checkmark path {
+            stroke: #21A038;
+            stroke-width: 6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+            stroke-dasharray: 100;
+            stroke-dashoffset: 100;
+            animation: drawCheck 1.2s cubic-bezier(0.4, 0.0, 0.2, 1) forwards;
+        }
+
+        @keyframes drawCheck {
+            0% { stroke-dashoffset: 100; }
+            60% { stroke-dashoffset: 55; animation-timing-function: ease-in; }
+            100% { stroke-dashoffset: 0; }
+        }
+
+        .success-amount {
+            font-size: 32px;
+            font-weight: 700;
+            color: #202124;
+            margin-bottom: 8px;
+        }
+
+        .success-text {
+            font-size: 16px;
+            color: #5f6368;
+            margin-bottom: 32px;
+        }
+
+        .success-close-btn {
+            background: #21A038;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 100px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        <div class="header">
+            <div>
+                <div class="greeting">Доброе утро</div>
+                <div class="user-name">Артём</div>
+            </div>
+            <div class="avatar">А</div>
+        </div>
+
+        <div class="content">
+            <div class="balance-section">
+                <div class="balance-label">Баланс</div>
+                <div class="balance-amount" id="balanceDisplay">
+                    1 500 <span class="currency">₽</span>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="action-btn" id="transferBtn">
+                    <div class="action-icon">
+                        <span class="material-icons-outlined">arrow_upward</span>
+                    </div>
+                    <div class="action-text">Перевести</div>
+                </button>
+                <button class="action-btn" id="topUpBtn">
+                    <div class="action-icon">
+                        <span class="material-icons-outlined">arrow_downward</span>
+                    </div>
+                    <div class="action-text">Пополнить</div>
+                </button>
+                <button class="action-btn" id="payStoreBtn">
+                    <div class="action-icon">
+                        <span class="material-icons-outlined">qr_code_scanner</span>
+                    </div>
+                    <div class="action-text">Оплатить</div>
+                </button>
+            </div>
+
+            <div class="history-section">
+                <div class="history-header">
+                    <div class="history-title">История</div>
+                    <a href="#" class="history-link">Все</a>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="history-item">
+                        <div class="history-info">
+                            <div class="history-icon green"><span class="material-icons-outlined">add</span></div>
+                            <div class="history-details">
+                                <div class="history-name">Пополнение</div>
+                                <div class="history-date">Сегодня, 10:00</div>
+                            </div>
+                        </div>
+                        <div class="history-amount">+1 500 ₽</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- МОДАЛЬНОЕ ОКНО ВВОДА СУММЫ -->
+        <div class="modal-overlay" id="actionModal">
+            <div class="modal-content">
+                <div class="modal-title" id="modalTitle">Оплата</div>
+                
+                <div class="input-group recipient-group" id="recipientGroup">
+                    <label>Получатель (телефон или карта)</label>
+                    <input type="text" id="recipientInput" placeholder="+7 (999) 000-00-00">
+                </div>
+
+                <div class="input-group">
+                    <label id="amountLabel">Сумма к оплате</label>
+                    <input type="number" id="amountInput" min="1" value="350">
+                </div>
+                
+                <button class="modal-btn" id="confirmBtn">Сгенерировать QR</button>
+                <button class="modal-btn cancel" id="cancelBtn">Отмена</button>
+            </div>
+        </div>
+
+        <!-- ЭКРАН С QR-КОДОМ -->
+        <div class="qr-display-overlay" id="qrDisplayOverlay">
+            <button class="qr-close-btn" id="closeQrDisplayBtn">
+                <span class="material-icons-outlined">close</span>
+            </button>
+            
+            <div class="qr-display-title">Счет на оплату</div>
+            <div class="qr-display-amount" id="qrAmountDisplay">0 ₽</div>
+            
+            <div class="qr-container" id="qrcode"></div>
+            
+            <div class="qr-hint">
+                Отсканируйте QR-код камерой телефона для перехода на страницу оплаты
+            </div>
+        </div>
+
+        <!-- ЭКРАН УСПЕХА -->
+        <div class="success-overlay" id="successOverlay">
+            <svg class="svg-checkmark" viewBox="0 0 50 50">
+                <path d="M10 25 L20 35 L40 15" />
+            </svg>
+            <div class="success-amount" id="successAmount">0 ₽</div>
+            <div class="success-text" id="successText">Успешно</div>
+            <button class="success-close-btn" id="closeSuccessBtn">Готово</button>
+        </div>
+    </div>
+
+    <audio id="successSound" src="success_sound.mp3" preload="auto"></audio>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const balanceDisplay = document.getElementById("balanceDisplay");
+            const historyList = document.getElementById("historyList");
+            
+            const transferBtn = document.getElementById("transferBtn");
+            const topUpBtn = document.getElementById("topUpBtn");
+            const payStoreBtn = document.getElementById("payStoreBtn");
+            
+            const actionModal = document.getElementById("actionModal");
+            const modalTitle = document.getElementById("modalTitle");
+            const amountLabel = document.getElementById("amountLabel");
+            const amountInput = document.getElementById("amountInput");
+            const recipientGroup = document.getElementById("recipientGroup");
+            const recipientInput = document.getElementById("recipientInput");
+            const confirmBtn = document.getElementById("confirmBtn");
+            const cancelBtn = document.getElementById("cancelBtn");
+
+            const qrDisplayOverlay = document.getElementById("qrDisplayOverlay");
+            const closeQrDisplayBtn = document.getElementById("closeQrDisplayBtn");
+            const qrAmountDisplay = document.getElementById("qrAmountDisplay");
+            const qrcodeContainer = document.getElementById("qrcode");
+
+            const successOverlay = document.getElementById("successOverlay");
+            const successAmount = document.getElementById("successAmount");
+            const successText = document.getElementById("successText");
+            const closeSuccessBtn = document.getElementById("closeSuccessBtn");
+            const svgCheckmark = document.querySelector(".svg-checkmark path");
+
+            const successSound = document.getElementById("successSound");
+
+            let balance = 1500;
+            let currentAction = ""; 
+            let pendingQrAmount = 0; 
+
+            function updateBalance(newBalance) {
+                balance = newBalance;
+                balanceDisplay.innerHTML = `${balance.toLocaleString('ru-RU')} <span class="currency">₽</span>`;
+            }
+
+            function vibrate(ms) {
+                if (navigator.vibrate) navigator.vibrate(ms);
+            }
+
+            // --- ЛОГИКА ДЛЯ КНОПОК ---
+            function setupModal(action) {
+                currentAction = action;
+                actionModal.classList.add("active");
+                
+                if (action === "transfer") {
+                    modalTitle.textContent = "Перевод";
+                    amountLabel.textContent = "Сумма перевода";
+                    confirmBtn.textContent = "Подтвердить";
+                    recipientGroup.style.display = "block";
+                    recipientInput.value = "";
+                    recipientInput.focus();
+                    amountInput.value = 100;
+                } else if (action === "topup") {
+                    modalTitle.textContent = "Пополнение";
+                    amountLabel.textContent = "Сумма пополнения";
+                    confirmBtn.textContent = "Подтвердить";
+                    recipientGroup.style.display = "none";
+                    amountInput.value = 1000;
+                    amountInput.focus();
+                } else if (action === "pay") {
+                    modalTitle.textContent = "Оплата";
+                    amountLabel.textContent = "Сумма к оплате";
+                    confirmBtn.textContent = "Сгенерировать QR";
+                    recipientGroup.style.display = "none";
+                    amountInput.value = 350;
+                    amountInput.focus();
+                }
+            }
+
+            transferBtn.addEventListener("click", () => setupModal("transfer"));
+            topUpBtn.addEventListener("click", () => setupModal("topup"));
+            payStoreBtn.addEventListener("click", () => setupModal("pay"));
+
+            cancelBtn.addEventListener("click", () => {
+                actionModal.classList.remove("active");
+            });
+
+            // Обработка кнопки "Подтвердить" / "Сгенерировать QR"
+            confirmBtn.addEventListener("click", () => {
+                const amount = parseInt(amountInput.value);
+
+                if (isNaN(amount) || amount <= 0) {
+                    alert("Введите корректную сумму");
+                    return;
+                }
+
+                if (currentAction === "transfer" && recipientInput.value.trim() === "") {
+                    alert("Введите номер телефона или карты получателя");
+                    return;
+                }
+
+                // Если это Оплата - генерируем QR
+                if (currentAction === "pay") {
+                    if (amount > balance) {
+                        alert("Недостаточно средств на карте для оплаты");
+                        return;
+                    }
+                    
+                    actionModal.classList.remove("active");
+                    pendingQrAmount = amount;
+                    
+                    qrAmountDisplay.textContent = amount.toLocaleString('ru-RU') + " ₽";
+                    qrDisplayOverlay.classList.add("active");
+
+                    qrcodeContainer.innerHTML = "";
+                    
+                    // Генерируем QR-код, который ведет на страницу pay.html с параметром amount
+                    // ВАЖНО: замени 'pay.html' на полный путь к файлу, если он в другой папке
+                    const paymentUrl = `pay.html?amount=${amount}`;
+
+                    new QRCode(qrcodeContainer, {
+                        text: paymentUrl, 
+                        width: 200,
+                        height: 200,
+                        colorDark : "#000000",
+                        colorLight : "#ffffff",
+                        correctLevel : QRCode.CorrectLevel.H
+                    });
+                    
+                    return;
+                }
+
+                // Логика для перевода/пополнения
+                if (currentAction === "transfer") {
+                    if (amount > balance) {
+                        alert("Недостаточно средств на карте");
+                        return;
+                    }
+                    updateBalance(balance - amount);
+                    addHistoryItem("Перевод", amount, "negative");
+                    successText.textContent = "Перевод выполнен";
+                } else if (currentAction === "topup") {
+                    updateBalance(balance + amount);
+                    addHistoryItem("Пополнение", amount, "positive");
+                    successText.textContent = "Счет пополнен";
+                }
+
+                vibrate(50);
+                successSound.play().catch(e => console.log("Звук заблокирован"));
+
+                actionModal.classList.remove("active");
+                successAmount.textContent = amount.toLocaleString('ru-RU') + " ₽";
+                successOverlay.classList.add("active");
+
+                svgCheckmark.style.animation = 'none';
+                svgCheckmark.offsetHeight; 
+                svgCheckmark.style.animation = null; 
+            });
+
+            closeQrDisplayBtn.addEventListener("click", () => {
+                qrDisplayOverlay.classList.remove("active");
+            });
+
+            closeSuccessBtn.addEventListener("click", () => {
+                successOverlay.classList.remove("active");
+            });
+
+            function addHistoryItem(name, amount, type) {
+                const now = new Date();
+                const time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+                
+                const item = document.createElement("div");
+                item.className = "history-item";
+                
+                const iconName = type === "negative" ? "arrow_upward" : "arrow_downward";
+                const iconClass = type === "negative" ? "" : "green";
+                const amountSign = type === "negative" ? "-" : "+";
+                const amountClass = type === "negative" ? "negative" : "";
+
+                item.innerHTML = `
+                    <div class="history-info">
+                        <div class="history-icon ${iconClass}"><span class="material-icons-outlined">${iconName}</span></div>
+                        <div class="history-details">
+                            <div class="history-name">${name}</div>
+                            <div class="history-date">Сегодня, ${time}</div>
+                        </div>
+                    </div>
+                    <div class="history-amount ${amountClass}">${amountSign}${amount.toLocaleString('ru-RU')} ₽</div>
+                `;
+                
+                historyList.prepend(item);
+            }
+
+            updateBalance(balance);
+        });
+    </script>
+</body>
+</html>
