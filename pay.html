@@ -288,9 +288,31 @@
 
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            // Получаем сумму из URL (например, pay.html?amount=350)
+            // --- УНИВЕРСАЛЬНЫЙ ПОИСК СУММЫ ---
+            let amount = 0;
+
+            // 1. Пробуем найти в обычных параметрах (?amount=350)
             const urlParams = new URLSearchParams(window.location.search);
-            const amount = parseInt(urlParams.get('amount')) || 0;
+            if (urlParams.has('amount')) {
+                amount = parseInt(urlParams.get('amount'));
+            }
+
+            // 2. Если не нашли, пробуем найти в хэше (#350 или #pay?amount=350)
+            if (!amount || isNaN(amount)) {
+                const hash = window.location.hash;
+                if (hash) {
+                    // Ищем числа в хэше
+                    const match = hash.match(/\d+/);
+                    if (match) {
+                        amount = parseInt(match[0]);
+                    }
+                }
+            }
+
+            // 3. Если всё равно 0, ставим дефолтную сумму (например, 350)
+            if (!amount || isNaN(amount)) {
+                amount = 350; // Можно поменять на любую
+            }
 
             // Отображаем сумму
             document.getElementById('amountDisplay').innerHTML = `${amount.toLocaleString('ru-RU')} <span class="currency">₽</span>`;
@@ -302,9 +324,6 @@
             const successAmount = document.getElementById('successAmount');
 
             payBtn.addEventListener('click', () => {
-                // Здесь можно добавить логику списания
-                // ...
-
                 // Показываем экран успеха
                 confirmScreen.style.display = 'none';
                 successAmount.textContent = `${amount.toLocaleString('ru-RU')} ₽`;
